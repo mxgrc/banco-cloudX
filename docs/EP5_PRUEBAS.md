@@ -4,7 +4,7 @@
 
 Desde `backend`, `mvnw.cmd -B verify` (Linux: `bash mvnw -B verify`). Desde `frontend`, `npm ci`, `npm test` y `npm run build`.
 
-Las nuevas suites comprueban contratos y validación, rollback del outbox, rechazo de publicación sin transacción, recepción de ambos tópicos por grupos independientes y continuidad después de un mensaje defectuoso con DLT. Kafka embebido usa un broker KRaft **solo para pruebas**; el despliegue solicitado usa tres brokers con ZooKeeper.
+Las nuevas suites comprueban contratos y validación, rollback del outbox, rechazo de publicación sin transacción, recepción de ambos tópicos por grupos independientes y continuidad después de un mensaje defectuoso con DLT. KafkaFlowTest usa un broker KRaft **solo para las pruebas de contratos y errores**. KafkaClusterTest levanta tres brokers con ZooKeeper, verifica tres réplicas e ISR, asignaciones disjuntas dentro del mismo grupo y continuidad de escritura después de detener un broker. El despliegue solicitado también usa tres brokers con ZooKeeper.
 
 Con Compose levantado y Node 24 instalado, desde la raíz:
 

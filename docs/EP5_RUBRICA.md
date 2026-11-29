@@ -13,7 +13,7 @@ Fuente: `EP5_DSY1107_Estudiante_encargo(2).pdf`, Desarrollo Cloud Native I, DSY1
 | Consumidores y dominio separados | 14 | EventListeners valida/deserializa; AnalyticsService aplica persistencia y analítica | Métodos separados y pruebas del flujo |
 | Manejo de errores | 12 | EventCodec, DefaultErrorHandler, DLT, logs con topic/partition/offset; outbox y DLQ RabbitMQ | Mensajes defectuosos en pruebas embebidas y E2E |
 | Retención, cleanup, particiones y réplicas | 12 | MessagingConfiguration, tres brokers en Compose, API de actualización | Describe de tópicos y Kafka UI |
-| Consumer groups, balanceo y resiliencia | 12 | `banco-analitica-v1`, `banco-auditoria-v1`, concurrencia configurable; deduplicación SQL | Prueba de grupos independientes, inspección de miembros/lag, escalado manual |
+| Consumer groups, balanceo y resiliencia | 12 | `banco-analitica-v1`, `banco-auditoria-v1`, concurrencia configurable; deduplicación SQL | KafkaFlowTest, KafkaClusterTest (balanceo y caída de broker), inspección de miembros/lag, escalado manual |
 | Administración replicable de tópicos/grupos | 6 | KafkaController + Compose + comandos documentados | E2E CRUD, describe grupos/offsets/lag |
 | **Total** | **100** | Nueve indicadores | Ver estado de validación |
 
