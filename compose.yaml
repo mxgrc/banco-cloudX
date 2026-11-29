@@ -1,0 +1,482 @@
+name: banco-cloudx-ep5
+services:
+  postgres:
+    image: postgres:17.6-bookworm
+    environment:
+      POSTGRES_USER: banco
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Ejecuta scripts/initialize.ps1}
+      POSTGRES_DB: banco
+    volumes:
+    - postgres-data:/var/lib/postgresql/data
+    - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -U banco -d banco
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.7.3
+    command:
+    - start-dev
+    - --import-realm
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: banco
+      KC_DB_PASSWORD: ${DB_PASSWORD}
+      KC_BOOTSTRAP_ADMIN_USERNAME: bootstrap-admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD:?Inicializa .env}
+      KC_HOSTNAME: http://localhost:8080
+      KC_HEALTH_ENABLED: 'true'
+      DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD}
+      DEMO_CLIENT_PASSWORD: ${DEMO_CLIENT_PASSWORD}
+    ports:
+    - 127.0.0.1:8080:8080
+    volumes:
+    - ./infra/keycloak/banco-cloud-realm.json:/opt/keycloak/data/import/banco-cloud-realm.json:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.7.1
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    volumes:
+    - zookeeper-data:/var/lib/zookeeper/data
+    - zookeeper-log:/var/lib/zookeeper/log
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - cub zk-ready localhost 2181 10
+      interval: 10s
+      timeout: 15s
+      retries: 15
+  kafka1:
+    image: confluentinc/cp-kafka:7.7.1
+    hostname: kafka1
+    depends_on:
+      zookeeper:
+        condition: service_healthy
+    ports:
+    - 127.0.0.1:19092:19092
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENERS: INTERNAL://0.0.0.0:9092,EXTERNAL://0.0.0.0:19092
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka1:9092,EXTERNAL://localhost:19092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
+      KAFKA_DEFAULT_REPLICATION_FACTOR: 3
+      KAFKA_MIN_INSYNC_REPLICAS: 2
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: 'false'
+      KAFKA_DELETE_TOPIC_ENABLE: 'true'
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+    volumes:
+    - kafka1-data:/var/lib/kafka/data
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - kafka-broker-api-versions --bootstrap-server kafka1:9092 >/dev/null
+      interval: 10s
+      timeout: 10s
+      retries: 30
+  kafka2:
+    image: confluentinc/cp-kafka:7.7.1
+    hostname: kafka2
+    depends_on:
+      zookeeper:
+        condition: service_healthy
+    ports:
+    - 127.0.0.1:29092:29092
+    environment:
+      KAFKA_BROKER_ID: 2
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENERS: INTERNAL://0.0.0.0:9092,EXTERNAL://0.0.0.0:29092
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka2:9092,EXTERNAL://localhost:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
+      KAFKA_DEFAULT_REPLICATION_FACTOR: 3
+      KAFKA_MIN_INSYNC_REPLICAS: 2
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: 'false'
+      KAFKA_DELETE_TOPIC_ENABLE: 'true'
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+    volumes:
+    - kafka2-data:/var/lib/kafka/data
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - kafka-broker-api-versions --bootstrap-server kafka2:9092 >/dev/null
+      interval: 10s
+      timeout: 10s
+      retries: 30
+  kafka3:
+    image: confluentinc/cp-kafka:7.7.1
+    hostname: kafka3
+    depends_on:
+      zookeeper:
+        condition: service_healthy
+    ports:
+    - 127.0.0.1:39092:39092
+    environment:
+      KAFKA_BROKER_ID: 3
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENERS: INTERNAL://0.0.0.0:9092,EXTERNAL://0.0.0.0:39092
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka3:9092,EXTERNAL://localhost:39092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
+      KAFKA_DEFAULT_REPLICATION_FACTOR: 3
+      KAFKA_MIN_INSYNC_REPLICAS: 2
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: 'false'
+      KAFKA_DELETE_TOPIC_ENABLE: 'true'
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+    volumes:
+    - kafka3-data:/var/lib/kafka/data
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - kafka-broker-api-versions --bootstrap-server kafka3:9092 >/dev/null
+      interval: 10s
+      timeout: 10s
+      retries: 30
+  rabbit1:
+    image: rabbitmq:3.13.7-management
+    hostname: rabbit1
+    environment:
+      RABBITMQ_NODENAME: rabbit@rabbit1
+      RABBITMQ_ERLANG_COOKIE: ${RABBITMQ_COOKIE:?Inicializa .env}
+      RABBITMQ_DEFAULT_USER: banco
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Inicializa .env}
+    volumes:
+    - rabbit1-data:/var/lib/rabbitmq
+    - ./infra/rabbitmq/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+    healthcheck:
+      test:
+      - CMD
+      - rabbitmq-diagnostics
+      - -q
+      - check_running
+      interval: 10s
+      timeout: 10s
+      retries: 30
+    ports:
+    - 127.0.0.1:5672:5672
+    - 127.0.0.1:15672:15672
+  rabbit2:
+    image: rabbitmq:3.13.7-management
+    hostname: rabbit2
+    environment:
+      RABBITMQ_NODENAME: rabbit@rabbit2
+      RABBITMQ_ERLANG_COOKIE: ${RABBITMQ_COOKIE:?Inicializa .env}
+      RABBITMQ_DEFAULT_USER: banco
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Inicializa .env}
+    volumes:
+    - rabbit2-data:/var/lib/rabbitmq
+    - ./infra/rabbitmq/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+    healthcheck:
+      test:
+      - CMD
+      - rabbitmq-diagnostics
+      - -q
+      - check_running
+      interval: 10s
+      timeout: 10s
+      retries: 30
+    depends_on:
+      rabbit1:
+        condition: service_healthy
+  rabbit3:
+    image: rabbitmq:3.13.7-management
+    hostname: rabbit3
+    environment:
+      RABBITMQ_NODENAME: rabbit@rabbit3
+      RABBITMQ_ERLANG_COOKIE: ${RABBITMQ_COOKIE:?Inicializa .env}
+      RABBITMQ_DEFAULT_USER: banco
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Inicializa .env}
+    volumes:
+    - rabbit3-data:/var/lib/rabbitmq
+    - ./infra/rabbitmq/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+    healthcheck:
+      test:
+      - CMD
+      - rabbitmq-diagnostics
+      - -q
+      - check_running
+      interval: 10s
+      timeout: 10s
+      retries: 30
+    depends_on:
+      rabbit1:
+        condition: service_healthy
+  kafka-ui:
+    image: provectuslabs/kafka-ui:v0.7.2
+    ports:
+    - 127.0.0.1:8090:8080
+    environment:
+      KAFKA_CLUSTERS_0_NAME: banco-cloud
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka1:9092,kafka2:9092,kafka3:9092
+      KAFKA_CLUSTERS_0_ZOOKEEPER: zookeeper:2181
+      DYNAMIC_CONFIG_ENABLED: 'true'
+    depends_on:
+      kafka1:
+        condition: service_healthy
+      kafka2:
+        condition: service_healthy
+      kafka3:
+        condition: service_healthy
+  ms-beneficios:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        MODULE: ms-beneficios
+    environment:
+      JAVA_TOOL_OPTIONS: -Xms64m -Xmx256m
+      SERVER_ADDRESS: 0.0.0.0
+      DB_USERNAME: banco
+      DB_PASSWORD: ${DB_PASSWORD}
+      KEYCLOAK_ISSUER: http://localhost:8080/realms/banco-cloud
+      KEYCLOAK_JWKS: http://keycloak:8080/realms/banco-cloud/protocol/openid-connect/certs
+      USUARIOS_URL: http://ms-usuarios:8082
+      BENEFICIOS_URL: http://ms-beneficios:8081
+      INSCRIPCIONES_URL: http://ms-inscripciones:8083
+      BANCO_ANALITICA_URL: http://ms-analitica:8085
+      SERVER_PORT: 8081
+      DB_URL: jdbc:postgresql://postgres:5432/beneficios
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_PROFILES_ACTIVE: messaging
+      KAFKA_BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
+      RABBITMQ_ADDRESSES: rabbit1:5672,rabbit2:5672,rabbit3:5672
+      RABBITMQ_USER: banco
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+      kafka1:
+        condition: service_healthy
+      kafka2:
+        condition: service_healthy
+      kafka3:
+        condition: service_healthy
+      rabbit1:
+        condition: service_healthy
+      rabbit2:
+        condition: service_healthy
+      rabbit3:
+        condition: service_healthy
+    restart: on-failure
+  ms-usuarios:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        MODULE: ms-usuarios
+    environment:
+      JAVA_TOOL_OPTIONS: -Xms64m -Xmx256m
+      SERVER_ADDRESS: 0.0.0.0
+      DB_USERNAME: banco
+      DB_PASSWORD: ${DB_PASSWORD}
+      KEYCLOAK_ISSUER: http://localhost:8080/realms/banco-cloud
+      KEYCLOAK_JWKS: http://keycloak:8080/realms/banco-cloud/protocol/openid-connect/certs
+      USUARIOS_URL: http://ms-usuarios:8082
+      BENEFICIOS_URL: http://ms-beneficios:8081
+      INSCRIPCIONES_URL: http://ms-inscripciones:8083
+      BANCO_ANALITICA_URL: http://ms-analitica:8085
+      SERVER_PORT: 8082
+      DB_URL: jdbc:postgresql://postgres:5432/usuarios
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    depends_on:
+      postgres:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+    restart: on-failure
+  ms-inscripciones:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        MODULE: ms-inscripciones
+    environment:
+      JAVA_TOOL_OPTIONS: -Xms64m -Xmx256m
+      SERVER_ADDRESS: 0.0.0.0
+      DB_USERNAME: banco
+      DB_PASSWORD: ${DB_PASSWORD}
+      KEYCLOAK_ISSUER: http://localhost:8080/realms/banco-cloud
+      KEYCLOAK_JWKS: http://keycloak:8080/realms/banco-cloud/protocol/openid-connect/certs
+      USUARIOS_URL: http://ms-usuarios:8082
+      BENEFICIOS_URL: http://ms-beneficios:8081
+      INSCRIPCIONES_URL: http://ms-inscripciones:8083
+      BANCO_ANALITICA_URL: http://ms-analitica:8085
+      SERVER_PORT: 8083
+      DB_URL: jdbc:postgresql://postgres:5432/inscripciones
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_PROFILES_ACTIVE: messaging
+      KAFKA_BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
+      RABBITMQ_ADDRESSES: rabbit1:5672,rabbit2:5672,rabbit3:5672
+      RABBITMQ_USER: banco
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+      kafka1:
+        condition: service_healthy
+      kafka2:
+        condition: service_healthy
+      kafka3:
+        condition: service_healthy
+      rabbit1:
+        condition: service_healthy
+      rabbit2:
+        condition: service_healthy
+      rabbit3:
+        condition: service_healthy
+    restart: on-failure
+  bff:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        MODULE: bff
+    environment:
+      JAVA_TOOL_OPTIONS: -Xms64m -Xmx256m
+      SERVER_ADDRESS: 0.0.0.0
+      DB_USERNAME: banco
+      DB_PASSWORD: ${DB_PASSWORD}
+      KEYCLOAK_ISSUER: http://localhost:8080/realms/banco-cloud
+      KEYCLOAK_JWKS: http://keycloak:8080/realms/banco-cloud/protocol/openid-connect/certs
+      USUARIOS_URL: http://ms-usuarios:8082
+      BENEFICIOS_URL: http://ms-beneficios:8081
+      INSCRIPCIONES_URL: http://ms-inscripciones:8083
+      BANCO_ANALITICA_URL: http://ms-analitica:8085
+      SERVER_PORT: 8084
+    depends_on:
+      postgres:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+    restart: on-failure
+    ports:
+    - 127.0.0.1:8084:8084
+  ms-analitica:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        MODULE: ms-analitica
+    environment:
+      JAVA_TOOL_OPTIONS: -Xms64m -Xmx256m
+      SERVER_ADDRESS: 0.0.0.0
+      DB_USERNAME: banco
+      DB_PASSWORD: ${DB_PASSWORD}
+      KEYCLOAK_ISSUER: http://localhost:8080/realms/banco-cloud
+      KEYCLOAK_JWKS: http://keycloak:8080/realms/banco-cloud/protocol/openid-connect/certs
+      USUARIOS_URL: http://ms-usuarios:8082
+      BENEFICIOS_URL: http://ms-beneficios:8081
+      INSCRIPCIONES_URL: http://ms-inscripciones:8083
+      BANCO_ANALITICA_URL: http://ms-analitica:8085
+      SERVER_PORT: 8085
+      DB_URL: jdbc:postgresql://postgres:5432/analitica
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_PROFILES_ACTIVE: messaging
+      KAFKA_BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
+      RABBITMQ_ADDRESSES: rabbit1:5672,rabbit2:5672,rabbit3:5672
+      RABBITMQ_USER: banco
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+      kafka1:
+        condition: service_healthy
+      kafka2:
+        condition: service_healthy
+      kafka3:
+        condition: service_healthy
+      rabbit1:
+        condition: service_healthy
+      rabbit2:
+        condition: service_healthy
+      rabbit3:
+        condition: service_healthy
+    restart: on-failure
+  ms-mensajeria-admin:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        MODULE: ms-mensajeria-admin
+    environment:
+      JAVA_TOOL_OPTIONS: -Xms64m -Xmx256m
+      SERVER_ADDRESS: 0.0.0.0
+      DB_USERNAME: banco
+      DB_PASSWORD: ${DB_PASSWORD}
+      KEYCLOAK_ISSUER: http://localhost:8080/realms/banco-cloud
+      KEYCLOAK_JWKS: http://keycloak:8080/realms/banco-cloud/protocol/openid-connect/certs
+      USUARIOS_URL: http://ms-usuarios:8082
+      BENEFICIOS_URL: http://ms-beneficios:8081
+      INSCRIPCIONES_URL: http://ms-inscripciones:8083
+      BANCO_ANALITICA_URL: http://ms-analitica:8085
+      SERVER_PORT: 8086
+      DB_URL: jdbc:postgresql://postgres:5432/mensajeria
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_PROFILES_ACTIVE: messaging
+      KAFKA_BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
+      RABBITMQ_ADDRESSES: rabbit1:5672,rabbit2:5672,rabbit3:5672
+      RABBITMQ_USER: banco
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+      kafka1:
+        condition: service_healthy
+      kafka2:
+        condition: service_healthy
+      kafka3:
+        condition: service_healthy
+      rabbit1:
+        condition: service_healthy
+      rabbit2:
+        condition: service_healthy
+      rabbit3:
+        condition: service_healthy
+    restart: on-failure
+    ports:
+    - 127.0.0.1:8086:8086
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+    - 127.0.0.1:4200:80
+    depends_on:
+      bff:
+        condition: service_started
+volumes:
+  postgres-data: {}
+  zookeeper-data: {}
+  zookeeper-log: {}
+  kafka1-data: {}
+  kafka2-data: {}
+  kafka3-data: {}
+  rabbit1-data: {}
+  rabbit2-data: {}
+  rabbit3-data: {}

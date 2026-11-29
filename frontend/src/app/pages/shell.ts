@@ -11,6 +11,7 @@ import { AuthService } from '../core/auth';
         @if(auth.role()==='ADMIN') {
           <a routerLink="/admin/beneficios" routerLinkActive="selected"><span aria-hidden="true">◈</span> Beneficios</a>
           <a routerLink="/admin/clientes" routerLinkActive="selected"><span aria-hidden="true">◎</span> Clientes</a>
+          <a routerLink="/admin/analitica" routerLinkActive="selected"><span aria-hidden="true">▥</span> Analítica</a>
           <a routerLink="/admin/categorias" routerLinkActive="selected"><span aria-hidden="true">▦</span> Categorías</a>
         } @else {
           <a routerLink="/estado" routerLinkActive="selected"><span aria-hidden="true">◎</span> Mi perfil</a>

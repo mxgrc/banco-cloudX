@@ -1,0 +1,36 @@
+services:
+  ms-beneficios:
+    environment:
+      DB_URL: ${BENEFICIOS_DB_URL:?Configura URL PostgreSQL cloud con sslmode=verify-full}
+      DB_USERNAME: ${CLOUD_DB_USERNAME:?Configura usuario cloud}
+      DB_PASSWORD: ${CLOUD_DB_PASSWORD:?Configura clave cloud en .env}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+      SPRING_SQL_INIT_MODE: never
+  ms-usuarios:
+    environment:
+      DB_URL: ${USUARIOS_DB_URL:?Configura URL PostgreSQL cloud con sslmode=verify-full}
+      DB_USERNAME: ${CLOUD_DB_USERNAME:?Configura usuario cloud}
+      DB_PASSWORD: ${CLOUD_DB_PASSWORD:?Configura clave cloud en .env}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+      SPRING_SQL_INIT_MODE: never
+  ms-inscripciones:
+    environment:
+      DB_URL: ${INSCRIPCIONES_DB_URL:?Configura URL PostgreSQL cloud con sslmode=verify-full}
+      DB_USERNAME: ${CLOUD_DB_USERNAME:?Configura usuario cloud}
+      DB_PASSWORD: ${CLOUD_DB_PASSWORD:?Configura clave cloud en .env}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+      SPRING_SQL_INIT_MODE: never
+  ms-analitica:
+    environment:
+      DB_URL: ${ANALITICA_DB_URL:?Configura URL PostgreSQL cloud con sslmode=verify-full}
+      DB_USERNAME: ${CLOUD_DB_USERNAME:?Configura usuario cloud}
+      DB_PASSWORD: ${CLOUD_DB_PASSWORD:?Configura clave cloud en .env}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+      SPRING_SQL_INIT_MODE: never
+  ms-mensajeria-admin:
+    environment:
+      DB_URL: ${MENSAJERIA_DB_URL:?Configura URL PostgreSQL cloud con sslmode=verify-full}
+      DB_USERNAME: ${CLOUD_DB_USERNAME:?Configura usuario cloud}
+      DB_PASSWORD: ${CLOUD_DB_PASSWORD:?Configura clave cloud en .env}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+      SPRING_SQL_INIT_MODE: never

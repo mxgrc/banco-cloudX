@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS usuarios_portal (
+ usuario_sub VARCHAR(255) PRIMARY KEY, version BIGINT NOT NULL DEFAULT 0,
+ estado VARCHAR(16) NOT NULL CHECK(estado IN ('PENDIENTE','ACTIVO','INACTIVO')),
+ fecha_registro TIMESTAMP WITH TIME ZONE NOT NULL,
+ fecha_cambio_estado TIMESTAMP WITH TIME ZONE, modificado_por_sub VARCHAR(255)
+);

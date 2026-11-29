@@ -1,0 +1,6 @@
+CREATE DATABASE beneficios;
+CREATE DATABASE usuarios;
+CREATE DATABASE inscripciones;
+CREATE DATABASE analitica;
+CREATE DATABASE mensajeria;
+CREATE DATABASE keycloak;
