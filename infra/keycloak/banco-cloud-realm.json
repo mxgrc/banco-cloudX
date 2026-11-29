@@ -1,0 +1,123 @@
+{
+  "realm": "banco-cloud",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "roles": {
+    "client": {
+      "banco-cloud-api": [
+        {
+          "name": "ADMIN"
+        },
+        {
+          "name": "CLIENTE"
+        }
+      ]
+    }
+  },
+  "clients": [
+    {
+      "clientId": "banco-cloud-api",
+      "enabled": true,
+      "bearerOnly": true
+    },
+    {
+      "clientId": "banco-cloud-frontend",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "http://localhost:4200/*"
+      ],
+      "webOrigins": [
+        "http://localhost:4200"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "defaultClientScopes": [
+        "profile",
+        "email",
+        "roles",
+        "banco-cloud-access"
+      ]
+    }
+  ],
+  "clientScopes": [
+    {
+      "name": "banco-cloud-access",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true"
+      },
+      "protocolMappers": [
+        {
+          "name": "api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "banco-cloud-api",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        },
+        {
+          "name": "api-roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-client-role-mapper",
+          "config": {
+            "usermodel.clientRoleMapping.clientId": "banco-cloud-api",
+            "claim.name": "resource_access.banco-cloud-api.roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "admin.demo",
+      "enabled": true,
+      "email": "admin@example.test",
+      "firstName": "Admin",
+      "lastName": "Demo",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DEMO_ADMIN_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "clientRoles": {
+        "banco-cloud-api": [
+          "ADMIN"
+        ]
+      }
+    },
+    {
+      "username": "cliente.demo",
+      "enabled": true,
+      "email": "cliente@example.test",
+      "firstName": "Cliente",
+      "lastName": "Demo",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DEMO_CLIENT_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "clientRoles": {
+        "banco-cloud-api": [
+          "CLIENTE"
+        ]
+      }
+    }
+  ]
+}

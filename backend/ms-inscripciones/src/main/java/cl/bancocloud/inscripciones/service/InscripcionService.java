@@ -12,11 +12,14 @@ import org.springframework.web.server.ResponseStatusException;
 @Transactional
 public class InscripcionService {
     private final InscripcionRepository repository;
-    public InscripcionService(InscripcionRepository repository) { this.repository=repository; }
+    private final cl.bancocloud.eventos.EventPublisher events;
+    public InscripcionService(InscripcionRepository repository, cl.bancocloud.eventos.EventPublisher events) { this.repository=repository; this.events=events; }
     public InscripcionDto crear(String sub, UUID id) {
         if(repository.existsByUsuarioSubAndBeneficioId(sub,id))
             throw new ResponseStatusException(HttpStatus.CONFLICT,"El cliente ya está inscrito");
-        return InscripcionDto.from(repository.saveAndFlush(new Inscripcion(sub,id,Instant.now())));
+        var saved=repository.saveAndFlush(new Inscripcion(sub,id,Instant.now()));
+        events.publish(new cl.bancocloud.eventos.InscripcionEvent(UUID.randomUUID(),1,saved.getId(),id,sub,saved.getFechaInscripcion()));
+        return InscripcionDto.from(saved);
     }
     @Transactional(readOnly=true)
     public Pagina<InscripcionDto> propias(String sub,int pagina,int tamano) {

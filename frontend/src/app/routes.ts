@@ -10,6 +10,7 @@ export const routes:Routes=[
     {path:'inscripciones',canActivate:[roleGuard,activeGuard],data:{role:'CLIENTE'},loadComponent:()=>import('./pages/enrollments').then(m=>m.EnrollmentsPage)},
     {path:'admin/beneficios',canActivate:[roleGuard],data:{role:'ADMIN'},loadComponent:()=>import('./pages/admin-benefits').then(m=>m.AdminBenefits)},
     {path:'admin/clientes',canActivate:[roleGuard],data:{role:'ADMIN'},loadComponent:()=>import('./pages/admin-clients').then(m=>m.AdminClients)},
+    {path:'admin/analitica',canActivate:[roleGuard],data:{role:'ADMIN'},loadComponent:()=>import('./pages/analytics').then(m=>m.AnalyticsPage)},
     {path:'admin/categorias',canActivate:[roleGuard],data:{role:'ADMIN'},loadComponent:()=>import('./pages/admin-categories').then(m=>m.AdminCategories)},
   ]},
   {path:'**',redirectTo:''}

@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: ms-mensajeria-admin
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  port: ${SERVER_PORT:8086}
+banco:
+  security:
+    issuer: ${KEYCLOAK_ISSUER:http://localhost:8080/realms/banco-cloud}
+    jwks: ${KEYCLOAK_JWKS:http://localhost:8080/realms/banco-cloud/protocol/openid-connect/certs}
+    audience: banco-cloud-api
